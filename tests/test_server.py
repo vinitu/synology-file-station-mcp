@@ -1,4 +1,5 @@
 import base64
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -10,7 +11,14 @@ class FileStationTests(unittest.TestCase):
     def test_lists_share_capacity(self):
         with patch.object(server,'invoke',return_value={'shares':[]}) as call:
             self.assertEqual(server.list_shares(),{'shares':[]})
-            self.assertEqual(call.call_args.args[2]['additional'],'volume_status')
+            self.assertEqual(json.loads(call.call_args.args[2]['additional']),['volume_status'])
+
+    def test_file_details_request_additional_fields_as_arrays(self):
+        with patch.object(server,'invoke',return_value={}) as call:
+            server.list_files('/downloads')
+            self.assertEqual(json.loads(call.call_args.args[2]['additional']),['size','time'])
+            server.get_file_info('/downloads/a')
+            self.assertEqual(json.loads(call.call_args.args[2]['additional']),['size','time','owner','perm'])
 
     def test_delete_uses_background_api(self):
         with patch.object(server,'invoke',return_value={'taskid':'test'}) as call:

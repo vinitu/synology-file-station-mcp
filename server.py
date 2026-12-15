@@ -16,19 +16,19 @@ def invoke(api, method, params=None, version=2, **kwargs):
 @mcp.tool()
 def list_shares(offset: int = 0, limit: int = 100) -> dict:
     """List accessible shared folders and their volume capacity."""
-    return invoke('List', 'list_share', {'offset':offset,'limit':limit,'additional':'volume_status'})
+    return invoke('List', 'list_share', {'offset':offset,'limit':limit,'additional':json.dumps(['volume_status'])})
 
 
 @mcp.tool()
 def list_files(folder_path: str, offset: int = 0, limit: int = 100) -> dict:
     """List a folder, with pagination and file size and timestamps."""
-    return invoke('List', 'list', {'folder_path':folder_path,'offset':offset,'limit':limit,'additional':'size,time'})
+    return invoke('List', 'list', {'folder_path':folder_path,'offset':offset,'limit':limit,'additional':json.dumps(['size','time'])})
 
 
 @mcp.tool()
 def get_file_info(path: str) -> dict:
     """Read file or folder metadata."""
-    return invoke('List', 'getinfo', {'path':json.dumps([path]),'additional':'size,time,owner,perm'})
+    return invoke('List', 'getinfo', {'path':json.dumps([path]),'additional':json.dumps(['size','time','owner','perm'])})
 
 
 @mcp.tool()
