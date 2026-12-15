@@ -52,12 +52,8 @@ class Client:
         except urllib.error.URLError as exc:
             raise DSMError(f'DSM connection failed: {type(exc.reason).__name__}') from None
         if binary:
-            try:
-                error = json.loads(payload)
-            except (ValueError, UnicodeDecodeError):
-                return payload
-            if isinstance(error, dict) and error.get('success') is False:
-                raise DSMError(f'DSM error {(error.get("error") or {}).get("code", "unknown")}')
+            # File Station download mode=open reports errors with HTTP status 404;
+            # a successful body is the file itself, including arbitrary JSON.
             return payload
         try:
             result = json.loads(payload)

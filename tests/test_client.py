@@ -31,6 +31,17 @@ class ClientTests(unittest.TestCase):
   self.assertNotIn('secret',login.full_url)
   self.assertEqual(urllib.parse.parse_qs(operation.data.decode())['_sid'],['session-secret'])
   self.assertEqual(fake.call_count,3)
+ def test_binary_file_can_contain_dsm_error_shaped_json(self):
+  payload = b'{"success":false,"error":{"code":401}}'
+  response = Response({})
+  response.body = io.BytesIO(payload)
+  with patch('urllib.request.urlopen', return_value=response):
+   self.assertEqual(Client('FileStation')._request('/webapi/entry.cgi', {}, binary=True), payload)
+ def test_binary_download_propagates_http_errors(self):
+  from urllib.error import HTTPError
+  with patch('urllib.request.urlopen', side_effect=HTTPError('https://example.invalid',404,'Not Found',{},None)):
+   with self.assertRaisesRegex(DSMError, 'DSM HTTP error 404'):
+    Client('FileStation')._request('/webapi/entry.cgi', {}, binary=True)
  def test_api_error_does_not_expose_payload(self):
   with patch('urllib.request.urlopen',return_value=Response({'success':False,'error':{'code':401},'secret':'should-not-leak'})):
    with self.assertRaises(DSMError) as err: Client('FileStation').login()
